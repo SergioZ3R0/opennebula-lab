@@ -127,6 +127,14 @@ if [ "${INSTALL_ONEKS}" = "true" ]; then
       && apt-get install -y -qq opennebula-ks \
       || log "WARN: opennebula-ks install failed"
   fi
+
+  # The readiness check boots a probe VM and waits for its QEMU guest agent.
+  # The shipped 60s timeout is tight on a cold boot or loaded host.
+  ONEKS_CONF="/etc/one/oneks-server.conf"
+  if [ -f "${ONEKS_CONF}" ]; then
+    sed -i 's/^  :timeout: 60$/  :timeout: 180/' "${ONEKS_CONF}"
+    log "Set OneKS readiness timeout to 180s"
+  fi
   # Transparent proxy: guests reach OneGate / XML-RPC / OneKS via 169.254.16.9
   ONE_VNM_CONF="/var/lib/one/remotes/etc/vnm/OpenNebulaNetwork.conf"
   if [ -f "${ONE_VNM_CONF}" ] && ! grep -q '^:tproxy:' "${ONE_VNM_CONF}"; then
