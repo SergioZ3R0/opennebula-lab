@@ -31,6 +31,8 @@ RUN apt-get update \
         lsof \
         psmisc \
         jq \
+        python3 \
+        python3-yaml \
         less \
         nano \
         tree \
@@ -60,6 +62,10 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* \
         /usr/share/doc/* /usr/share/man/* /usr/share/locale/*
+
+# OneDRS optimizer runs /var/lib/one/remotes/scheduler/one_drs/optimize
+# with python3 and imports PyYAML.
+RUN python3 -c "import yaml"
 
 COPY entrypoint.sh /entrypoint.sh
 COPY seed.sh /seed.sh
