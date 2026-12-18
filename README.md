@@ -12,10 +12,10 @@ Built to fill a real gap: OpenNebula does not publish official container images 
 
 See [CHANGELOG.md](CHANGELOG.md) for image changes by date. Recent highlights:
 
-- **2026-12-19** — Multi-node live migration fix: unique libvirt host UUID and
+- **2026-12-19**: Multi-node live migration fix: unique libvirt host UUID and
   `/etc/machine-id` per node container, D-Bus readiness wait and libvirtd
   recovery.
-- **2026-12-16** — Front-end includes Python 3/PyYAML for the OneDRS optimizer;
+- **2026-12-16**: Front-end includes Python 3/PyYAML for the OneDRS optimizer;
   OneKS readiness timeout raised to 180s.
 
 Published images include `org.opencontainers.image.revision` (source commit),
@@ -163,7 +163,7 @@ Networking choice is yours: NAT for real IPs + internet, dummy for pure lifecycl
 
 ## Docker images
 
-Images are published on **GitHub Container Registry (GHCR)**. They are **public** — no login needed to pull.
+Images are published on **GitHub Container Registry (GHCR)**. They are **public**: no login needed to pull.
 
 | Image | Pull command |
 |-------|----------------|
@@ -497,7 +497,7 @@ ONE_AUTH="oneadmin:opennebula" ONE_XMLRPC="http://localhost:2633/RPC2" one9s
 
 If you changed `ONEADMIN_PASSWORD` in `.env`, use that instead of `opennebula`.
 
-Real host state, VM lifecycle, datastores, ACLs and quotas — enough to reproduce issues safely.
+Real host state, VM lifecycle, datastores, ACLs and quotas: enough to reproduce issues safely.
 
 ## How images are published
 
@@ -530,7 +530,7 @@ To force a rebuild without code changes: **Actions → publish → Run workflow*
 - `--no-install-recommends`, docs/man/locale stripped
 - No legacy Ruby Sunstone (FireEdge is the UI since 6.10)
 - SQLite, not MySQL
-- Node image includes **ruby** (IM probes) + **dbus** (virsh/libvirt) — required for a working KVM host
+- Node image includes **ruby** (IM probes) + **dbus** (virsh/libvirt): required for a working KVM host
 - Front-end includes **guacd** for FireEdge consoles (official package, not a custom web VNC)
 - Uncompressed sizes (GHCR pull is compressed, smaller; guacd adds a bit to the FE):
   - frontend ≈ **1.7 GB** (OpenNebula + FireEdge + guacd + Node.js + tools)
@@ -548,10 +548,10 @@ To force a rebuild without code changes: **Actions → publish → Run workflow*
 | No `/dev/kvm` | Host needs VT-x/AMD-V; node entrypoint fixes group access |
 | `CPU tuning is not available` | Missing `cgroup: host` / cgroup bind mount |
 | `Cannot access KVM kernel module` | `/dev/kvm` not passed or oneadmin lacks permission |
-| VM `PROLOG_FAILURE` (copy disk) | FE sshd must run — node pulls qcow2 from FE |
+| VM `PROLOG_FAILURE` (copy disk) | FE sshd must run: node pulls qcow2 from FE |
 | `Cannot get interface MTU on onebr0` | Node must create lab bridges (`onebr0`, `br0`) |
 | Image import `RESTRICTED_DIRS` | Put qcow2 under `/var/tmp` (SAFE_DIRS), not `/tmp` |
-| SSH to VM timeout from FE | VM NAT IP is only on the node — SSH from `node1` or `onevm ssh` |
+| SSH to VM timeout from FE | VM NAT IP is only on the node: SSH from `node1` or `onevm ssh` |
 | `onevm ssh` hangs / timeout | Missing ProxyJump in FE `ssh_config` or guest lacks oneadmin pubkey |
 | FireEdge console blank | guacd must listen on FE `:4822`; check `make doctor` and FE logs |
 | FireEdge not up | `fireedge-server start` as oneadmin on the FE |

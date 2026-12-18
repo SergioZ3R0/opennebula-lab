@@ -68,4 +68,6 @@ jobs:
             grep -q 'org.opencontainers.image.description' "$f"
             grep -q 'org.opencontainers.image.documentation' "$f"
           done
+          grep -q 'org.opencontainers.image.description' .github/workflows/publish.yml
+          grep -q 'steps.meta.outputs.annotations' .github/workflows/publish.yml
           echo "image metadata OK"

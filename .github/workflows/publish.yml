@@ -26,8 +26,10 @@ jobs:
         include:
           - component: frontend
             context: ./frontend
+            image_description: "OpenNebula 7.4 lab front-end: oned, FireEdge, OneGate, OneFlow and guacd. See CHANGELOG.md in the repository for release notes."
           - component: node
             context: ./node
+            image_description: "OpenNebula 7.4 lab KVM node: libvirt/QEMU runtime with unique per-container host identity. See CHANGELOG.md in the repository for release notes."
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -56,6 +58,12 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=7.4,enable=${{ !startsWith(github.ref, 'refs/tags/') }}
             type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+          labels: |
+            org.opencontainers.image.description=${{ matrix.image_description }}
+            org.opencontainers.image.documentation=https://github.com/SergioZ3R0/opennebula-lab/blob/main/CHANGELOG.md
+          annotations: |
+            org.opencontainers.image.description=${{ matrix.image_description }}
+            org.opencontainers.image.documentation=https://github.com/SergioZ3R0/opennebula-lab/blob/main/CHANGELOG.md
 
       - name: Build and push
         uses: docker/build-push-action@v7
@@ -64,6 +72,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           build-args: |
             OPENNEBULA_VERSION=7.4
             DEBIAN_RELEASE=13
