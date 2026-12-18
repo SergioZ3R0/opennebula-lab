@@ -8,6 +8,20 @@ Built to fill a real gap: OpenNebula does not publish official container images 
 
 **Audience:** people who want a **working base cluster** to learn and break OpenNebula (CLI, FireEdge, VMs, networks, services). Not a production installer. Advanced features (VDC, OneKS/K8s, multi-tenant) are left for you to add on top.
 
+## Release notes
+
+See [CHANGELOG.md](CHANGELOG.md) for image changes by date. Recent highlights:
+
+- **2026-12-19** — Multi-node live migration fix: unique libvirt host UUID and
+  `/etc/machine-id` per node container, D-Bus readiness wait and libvirtd
+  recovery.
+- **2026-12-16** — Front-end includes Python 3/PyYAML for the OneDRS optimizer;
+  OneKS readiness timeout raised to 180s.
+
+Published images include `org.opencontainers.image.revision` (source commit),
+`org.opencontainers.image.description` and an
+`org.opencontainers.image.documentation` link to this changelog.
+
 ## What you get (factory base)
 
 | Component | Host ports | Inside the FE |
@@ -55,6 +69,8 @@ Node also has `virsh` for KVM/libvirt inspection.
 | Check | Result |
 |-------|--------|
 | Host `node1` | ON / MONITORED (CPU, memory, KVM) |
+| Multi-node | `node1` + `node2` ON with unique libvirt host UUID/machine-id |
+| Live migration | `onevm migrate <vm> node2 --live` ends RUNNING on `node2` |
 | XML-RPC + FireEdge | up |
 | onegate / oneflow / guacd | up (`:5030` / `:2474` / `:4822`) |
 | VM boot | Ubuntu 24.04 cloud + cloud-init (`lab`/`lab` or `ubuntu`/`lab`) |
@@ -294,6 +310,25 @@ docker compose --profile multi up -d
 - `node2` is optional (profile `multi`).
 - Only `node1` publishes host VNC ports by default.
 - `onevm ssh` ProxyJump is written for `node1`; for guests on `node2` SSH from that node or extend ssh_config.
+- **Live migration requires unique host identities.** Each node container generates its own libvirt host UUID and `/etc/machine-id` on first start (before D-Bus/libvirtd). The UUID is persisted in the container layer (`/var/lib/one/.libvirt-host-uuid`) and written idempotently as `host_uuid = "<uuid>"` into `/etc/libvirt/libvirtd.conf`; the image does not bake a fixed UUID. Recreating a node container generates a new identity.
+- The node entrypoint waits for system D-Bus (`dbus-send ... GetId`), verifies libvirt as `oneadmin` with `virsh -c qemu:///system hostname`, and restarts `libvirtd` if D-Bus or libvirt health checks fail.
+
+Check the identities differ before testing migration, then create a VM and migrate it live:
+
+```bash
+docker exec one-lab-node1 grep '^host_uuid' /etc/libvirt/libvirtd.conf
+docker exec one-lab-node2 grep '^host_uuid' /etc/libvirt/libvirtd.conf
+docker exec one-lab-node1 virsh -c qemu:///system hostname
+docker exec one-lab-node2 virsh -c qemu:///system hostname
+
+# Inside the front-end as oneadmin:
+onetemplate instantiate ubuntu-cloud-ssh --name migrate-test
+onevm list
+onevm migrate <vm-id> node2 --live
+onevm show <vm-id> | grep -E 'HOST|STATE|LCM_STATE'
+```
+
+- **Caveat:** recreating a node container while a VM is running on its local system datastore destroys that node-local disk/loses the running domain. Finish/undeploy the VM or use shared storage first; after `--force-recreate`, both nodes get new host UUIDs/machine-ids and must be healthy before migrating again.
 
 ### OneKS (optional Kubernetes)
 
@@ -507,7 +542,9 @@ To force a rebuild without code changes: **Actions → publish → Run workflow*
 
 | Symptom | Check |
 |---------|-------|
-| Host stuck in `init`/`err` | `docker logs one-lab-frontend` → oned.log; SSH FE→node |
+| Host stuck in `init`/`err` | `docker logs one-lab-frontend` → oned.log; `docker logs one-lab-node1` for dbus/libvirt recovery; SSH FE→node |
+| `Attempt to migrate guest to the same host <uuid>` | Both node containers share a libvirt host UUID (old image/duplicate config). Rebuild the node image, check `grep '^host_uuid' /etc/libvirt/libvirtd.conf` differs on each node, then recreate with `docker compose --profile multi up -d --force-recreate` (stops node-local VMs). |
+| `Unable to get system bus connection: Connection refused` | D-Bus was not ready when libvirtd started. Recreate/redeploy with the current node image; the entrypoint waits for D-Bus and restarts libvirtd if it loses the bus. |
 | No `/dev/kvm` | Host needs VT-x/AMD-V; node entrypoint fixes group access |
 | `CPU tuning is not available` | Missing `cgroup: host` / cgroup bind mount |
 | `Cannot access KVM kernel module` | `/dev/kvm` not passed or oneadmin lacks permission |

@@ -7,6 +7,9 @@ ARG DEBIAN_RELEASE=13
 ENV DEBIAN_FRONTEND=noninteractive \
     ONE_VERSION=${OPENNEBULA_VERSION}
 
+LABEL org.opencontainers.image.description="OpenNebula 7.4 lab KVM node: libvirt/QEMU runtime with unique per-container host identity. See CHANGELOG.md in the repository for release notes." \
+      org.opencontainers.image.documentation="https://github.com/SergioZ3R0/opennebula-lab/blob/main/CHANGELOG.md"
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \

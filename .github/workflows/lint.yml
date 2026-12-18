@@ -60,3 +60,12 @@ jobs:
           cp .env.example .env
           docker compose config --quiet
           echo "compose config OK"
+
+      - name: Check image metadata and changelog
+        run: |
+          test -s CHANGELOG.md
+          for f in frontend/Dockerfile node/Dockerfile; do
+            grep -q 'org.opencontainers.image.description' "$f"
+            grep -q 'org.opencontainers.image.documentation' "$f"
+          done
+          echo "image metadata OK"
