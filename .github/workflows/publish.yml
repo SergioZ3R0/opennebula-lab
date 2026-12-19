@@ -61,9 +61,6 @@ jobs:
           labels: |
             org.opencontainers.image.description=${{ matrix.image_description }}
             org.opencontainers.image.documentation=https://github.com/SergioZ3R0/opennebula-lab/blob/main/CHANGELOG.md
-          annotations: |
-            index,manifest:org.opencontainers.image.description=${{ matrix.image_description }}
-            index,manifest:org.opencontainers.image.documentation=https://github.com/SergioZ3R0/opennebula-lab/blob/main/CHANGELOG.md
 
       - name: Build and push
         uses: docker/build-push-action@v7
@@ -72,7 +69,11 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
+          annotations: |
+            index,manifest:org.opencontainers.image.description=${{ matrix.image_description }}
+            index,manifest:org.opencontainers.image.documentation=https://github.com/SergioZ3R0/opennebula-lab/blob/main/CHANGELOG.md
+            index,manifest:org.opencontainers.image.source=https://github.com/SergioZ3R0/opennebula-lab
+            index,manifest:org.opencontainers.image.revision=${{ github.sha }}
           build-args: |
             OPENNEBULA_VERSION=7.4
             DEBIAN_RELEASE=13
